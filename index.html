@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEKONG XANH AI 3.0 – Trợ lý Môi trường Đồng Tháp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    .prose h3 { font-weight: 700; color: #065f46; margin-top: 0.75rem; margin-bottom: 0.25rem; }
+    .prose ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+    .prose ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+    .prose pre { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.75rem; border-radius: 0.5rem; white-space: pre-wrap; font-size: 0.875rem; margin: 0.5rem 0; }
+    .prose strong { color: #047857; }
+  </style>
+</head>
+<body class="bg-emerald-50 text-slate-800 min-h-screen flex flex-col">
+
+  <header class="bg-emerald-800 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-lg border border-emerald-300">🌿</div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">MEKONG XANH AI 3.0</h1>
+          <p class="text-xs text-emerald-200">AI Agent Giáo dục & Bảo vệ Môi trường Tỉnh Đồng Tháp</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span id="serverStatus" class="px-2.5 py-1 rounded-full bg-emerald-700 text-emerald-100 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span> Sẵn sàng kết nối Agent
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <aside class="lg:col-span-4 space-y-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100 space-y-3">
+        <h2 class="font-bold text-emerald-900 text-sm uppercase tracking-wide">1. Thiết lập nhiệm vụ Agent</h2>
+        
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Bạn thuộc nhóm đối tượng nào?</label>
+          <select id="userRole" class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="Học sinh">Học sinh Đồng Tháp</option>
+            <option value="Giáo viên">Giáo viên</option>
+            <option value="Cộng đồng / Người dân">Cộng đồng / Người dân địa phương</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Chọn 1 trong 8 chức năng chính:</label>
+          <select id="functionSelect" class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">-- Tự động nhận diện từ câu hỏi --</option>
+            <option value="1">1. Khám phá môi trường Đồng Tháp</option>
+            <option value="2">2. Poster / Infographic từ ảnh thực tế</option>
+            <option value="3">3. Sáng tác lời bài hát / dân ca Nam Bộ</option>
+            <option value="4">4. Kịch bản video / Storyboard từ tư liệu</option>
+            <option value="5">5. Học viết prompt chuẩn MEKONG-6</option>
+            <option value="6">6. Trò chơi & câu đố môi trường</option>
+            <option value="7">7. Thiết kế dự án liên môn (Giáo viên)</option>
+            <option value="8">8. Đánh giá sản phẩm theo Rubric 10 điểm</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Hoặc gọi nhanh thư viện 30 mã MX:</label>
+          <select id="mxSelect" class="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">-- Chọn mã lệnh (MX-01 đến MX-30) --</option>
+            <optgroup label="Khám phá thực tế">
+              <option value="MX-01">MX-01: Nhận diện vấn đề môi trường từ ảnh</option>
+              <option value="MX-02">MX-02: Viết nhật ký quan sát kênh rạch</option>
+              <option value="MX-03">MX-03: Phân biệt hiện tượng và nguyên nhân</option>
+              <option value="MX-04">MX-04: Phỏng vấn người dân về thay đổi môi trường</option>
+              <option value="MX-05">MX-05: Tóm tắt tư liệu về hệ sinh thái</option>
+            </optgroup>
+            <optgroup label="Poster & Infographic">
+              <option value="MX-06">MX-06: Poster không xả rác xuống sông Tiền</option>
+              <option value="MX-07">MX-07: Infographic phân loại rác ở trường</option>
+              <option value="MX-08">MX-08: Poster giảm nhựa dùng một lần</option>
+              <option value="MX-09">MX-09: Poster bảo vệ hoa sen và sinh cảnh</option>
+              <option value="MX-10">MX-10: Triển lãm ảnh trước–sau có nguồn</option>
+            </optgroup>
+            <optgroup label="Âm thanh & Bài hát">
+              <option value="MX-11">MX-11: Lời rap xanh từ chuyện lớp em</option>
+              <option value="MX-12">MX-12: Lời dân ca mới về giữ sạch kênh</option>
+              <option value="MX-13">MX-13: Kịch bản podcast âm thanh sông nước</option>
+              <option value="MX-14">MX-14: Lời dẫn phát thanh học đường</option>
+              <option value="MX-15">MX-15: Phân tích tiếng môi trường đã ghi</option>
+            </optgroup>
+            <optgroup label="Video & Truyện kể">
+              <option value="MX-16">MX-16: Storyboard video 60 giây</option>
+              <option value="MX-17">MX-17: Kịch bản phóng sự ảnh 2 phút</option>
+              <option value="MX-18">MX-18: Truyện tranh bảo vệ nguồn nước</option>
+              <option value="MX-19">MX-19: Lời thuyết minh từ clip thực tế</option>
+              <option value="MX-20">MX-20: Kịch bản phỏng vấn người làm sạch kênh</option>
+            </optgroup>
+            <optgroup label="Học tập & Hành động">
+              <option value="MX-21">MX-21: Phiếu khảo sát rác trong lớp</option>
+              <option value="MX-22">MX-22: Dự án liên môn 4 tuần</option>
+              <option value="MX-23">MX-23: Kế hoạch truyền thông dưới cờ</option>
+              <option value="MX-24">MX-24: Trò chơi 10 câu hỏi xanh</option>
+              <option value="MX-25">MX-25: Kế hoạch hành động 7 ngày</option>
+            </optgroup>
+            <optgroup label="Đánh giá & Lan tỏa">
+              <option value="MX-26">MX-26: Rubric poster 10 điểm</option>
+              <option value="MX-27">MX-27: Góp ý cải tiến prompt</option>
+              <option value="MX-28">MX-28: Phiếu phản hồi người xem</option>
+              <option value="MX-29">MX-29: Báo cáo hoạt động không bịa số liệu</option>
+              <option value="MX-30">MX-30: Kế hoạch triển lãm và ghi nguồn</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-emerald-100 space-y-3">
+        <h2 class="font-bold text-emerald-900 text-sm uppercase tracking-wide">2. Tư liệu thực địa (Kèm nguồn)</h2>
+        
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tải ảnh hiện trường / sản phẩm cần chấm:</label>
+          <input type="file" id="imageInput" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer" />
+          <div id="imagePreviewBox" class="hidden mt-2 relative">
+            <img id="imagePreview" class="w-full h-32 object-cover rounded-lg border border-emerald-200" />
+            <button type="button" id="removeImageBtn" class="absolute top-1 right-1 bg-red-600 text-white text-xs px-2 py-0.5 rounded">Xóa</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">Nơi chụp (Huyện/TP):</label>
+            <input type="text" id="metaLocation" placeholder="VD: Kênh Xáng, Cao Lãnh" class="w-full text-xs border border-slate-300 rounded p-1.5" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600">Ngày ghi nhận:</label>
+            <input type="date" id="metaDate" class="w-full text-xs border border-slate-300 rounded p-1.5" />
+          </div>
+        </div>
+
+        <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+          <input type="checkbox" id="metaConsent" class="mt-0.5 accent-emerald-600" />
+          <span>Xác nhận tư liệu tự chụp/có quyền sử dụng và không lộ thông tin nhạy cảm của trẻ em.</span>
+        </label>
+      </div>
+    </aside>
+
+    <section class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-emerald-100 flex flex-col h-[78vh]">
+      <div class="p-3 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap gap-1.5">
+        <button type="button" class="starter-btn text-xs bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full transition">
+          Tạo poster bảo vệ sông Tiền từ ảnh
+        </button>
+        <button type="button" class="starter-btn text-xs bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full transition">
+          Học viết prompt MEKONG-6
+        </button>
+        <button type="button" class="starter-btn text-xs bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full transition">
+          Chơi 5 câu hỏi môi trường Đồng Tháp
+        </button>
+        <button type="button" class="starter-btn text-xs bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full transition">
+          Thiết kế dự án liên môn 4 tuần
+        </button>
+      </div>
+
+      <div id="chatBox" class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div class="flex gap-3">
+          <div class="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center shrink-0 text-sm">🌿</div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl rounded-tl-none p-3.5 text-sm max-w-[88%] prose">
+            <p>Chào bạn! Mình là <strong>MEKONG XANH AI 3.0</strong> – trợ lý giáo dục và bảo vệ môi trường tỉnh Đồng Tháp.</p>
+            <p>Bạn có thể chọn nhanh vai trò, 1 trong 8 chức năng hoặc mã lệnh <code>MX-01</code> đến <code>MX-30</code> ở cột bên trái, hoặc nhập trực tiếp yêu cầu bên dưới để chúng ta cùng thực hiện nhé!</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="chatForm" class="p-3 border-t border-emerald-100 bg-slate-50 rounded-b-xl flex gap-2">
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="Nhập yêu cầu của bạn (VD: Hướng dẫn viết prompt MX-06 tại bến phà Cao Lãnh)..."
+          class="flex-1 text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-emerald-500 outline-none bg-white"
+        />
+        <button
+          type="submit"
+          id="sendBtn"
+          class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition shrink-0"
+        >
+          Gửi Agent
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const serverStatus = document.getElementById("serverStatus");
+    const imageInput = document.getElementById("imageInput");
+    const imagePreviewBox = document.getElementById("imagePreviewBox");
+    const imagePreview = document.getElementById("imagePreview");
+    const removeImageBtn = document.getElementById("removeImageBtn");
+
+    let conversationHistory = [];
+    let currentImageBase64 = null;
+    let currentImageMime = null;
+
+    imageInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result;
+        imagePreview.src = result;
+        imagePreviewBox.classList.remove("hidden");
+        currentImageBase64 = result.split(",")[1];
+        currentImageMime = file.type;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeImageBtn.addEventListener("click", () => {
+      imageInput.value = "";
+      imagePreviewBox.classList.add("hidden");
+      currentImageBase64 = null;
+      currentImageMime = null;
+    });
+
+    document.querySelectorAll(".starter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        messageInput.value = btn.textContent.trim();
+        chatForm.dispatchEvent(new Event("submit"));
+      });
+    });
+
+    function appendMessage(sender, text, isError = false) {
+      const wrapper = document.createElement("div");
+      wrapper.className = sender === "user" ? "flex justify-end" : "flex gap-3";
+
+      if (sender === "user") {
+        wrapper.innerHTML = `
+          <div class="bg-emerald-700 text-white rounded-2xl rounded-tr-none px-4 py-2.5 text-sm max-w-[82%] shadow-sm">
+            ${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
+          </div>
+        `;
+      } else {
+        const bgClass = isError ? "bg-red-50 border-red-200 text-red-800" : "bg-emerald-50 border-emerald-100 text-slate-800";
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center shrink-0 text-sm">🌿</div>
+          <div class="${bgClass} border rounded-2xl rounded-tl-none p-3.5 text-sm max-w-[88%] prose">
+            ${marked.parse(text)}
+          </div>
+        `;
+      }
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = messageInput.value.trim();
+      const mxCode = document.getElementById("mxSelect").value;
+      const functionId = document.getElementById("functionSelect").value;
+
+      if (!message && !mxCode && !functionId && !currentImageBase64) return;
+
+      const displayMsg = message || (mxCode ? `Thực hiện mã lệnh ${mxCode}` : `Thực hiện chức năng số ${functionId}`);
+      appendMessage("user", displayMsg);
+      messageInput.value = "";
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Đang xử lý...";
+
+      const loadingId = "loading-" + Date.now();
+      const loadingDiv = document.createElement("div");
+      loadingDiv.id = loadingId;
+      loadingDiv.className = "flex gap-3 items-center text-xs text-emerald-700 italic";
+      loadingDiv.innerHTML = `<div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">⏳</div><span>AI Agent đang phân tích dữ liệu Đồng Tháp...</span>`;
+      chatBox.appendChild(loadingDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        const response = await fetch("/api/agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: displayMsg,
+            role: document.getElementById("userRole").value,
+            functionId,
+            mxCode,
+            sourceMeta: {
+              location: document.getElementById("metaLocation").value,
+              date: document.getElementById("metaDate").value,
+              consent: document.getElementById("metaConsent").checked
+            },
+            imageBase64: currentImageBase64,
+            imageMimeType: currentImageMime,
+            history: conversationHistory
+          })
+        });
+
+        const data = await response.json();
+        document.getElementById(loadingId)?.remove();
+
+        if (!response.ok || data.error) {
+          serverStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Lỗi máy chủ`;
+          appendMessage("agent", `⚠️ **Không thể kết nối AI Agent:** ${data.error || "Lỗi máy chủ không xác định"}`, true);
+        } else {
+          serverStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-lime-400"></span> Đã kết nối máy chủ`;
+          appendMessage("agent", data.reply);
+          conversationHistory.push({ sender: "user", text: displayMsg });
+          conversationHistory.push({ sender: "agent", text: data.reply });
+        }
+      } catch (err) {
+        document.getElementById(loadingId)?.remove();
+        serverStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Mất kết nối`;
+        appendMessage("agent", `⚠️ **Lỗi mạng:** Chưa gọi được tới \`/api/agent\`. Hãy đảm bảo bạn đã triển khai thư mục \`netlify/functions\` lên Netlify.`, true);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Gửi Agent";
+      }
+    });
+  </script>
+</body>
+</html>

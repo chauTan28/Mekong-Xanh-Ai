@@ -1,0 +1,9 @@
+{
+  "name": "mekong-xanh-ai-agent",
+  "version": "3.0.0",
+  "description": "AI Agent giáo dục và bảo vệ môi trường tỉnh Đồng Tháp",
+  "type": "module",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0"
+  }
+}
