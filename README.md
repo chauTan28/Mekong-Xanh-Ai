@@ -1,16 +1,12 @@
-# MEKONG XANH AI 3.0 – AI Agent Đồng Tháp
+# MEKONG XANH AI 3.0 (v3.2 – Trả lời gọn 1–2 câu & Tạo sản phẩm thật tại chỗ)
 
-## Hướng dẫn triển khai lên Netlify (3 bước)
+## Điểm mới
+1. **Hiển thị khung chat gọn sạch 1–2 câu trọng tâm:** Mọi câu trả lời trong bong bóng chat đều được rút gọn đúng 1–2 câu súc tích, không lan man gây rối mắt.
+2. **Tạo Poster & Infographic thật tại chỗ:** Hiển thị ngay ảnh sản phẩm kèm nút tải PNG, đổi màu, minh họa AI, ghép ảnh và sửa chữ.
+3. **Trò chơi trắc nghiệm bấm chọn trực tiếp:** Chấm điểm và giải thích gọn 1 câu ngay tại khung chat.
+4. **Thẻ tài liệu thu gọn:** Các sản phẩm dài (dự án 4 tuần, phiếu khảo sát, kịch bản, lời bài hát, rubric) được gom gọn thành 1 thẻ có nút **👁️ Xem nội dung**, **📄 Tải Word**, **🖨️ In / PDF** và **📋 Sao chép**.
+5. **Mở quyền nhúng Green Chatbot** trong `netlify.toml` cho `green-impact-ai-abd85.web.app` và `green-impact-ai-abd85.firebaseapp.com`.
 
-1. **Tạo khóa API miễn phí:**
-   - Truy cập https://aistudio.google.com/apikey -> bấm **Create API key** và sao chép khóa.
-
-2. **Đẩy mã nguồn lên GitHub & kết nối Netlify:**
-   - Giải nén thư mục này và tải toàn bộ các tệp lên kho lưu trữ GitHub của bạn (lưu ý: không kéo thả trực tiếp thư mục vào Netlify Drop vì Netlify cần chạy `npm install` để cài thư viện AI cho máy chủ Serverless).
-   - Trên Netlify, chọn dự án **mekongxanhai** -> **Site configuration** -> **Build & deploy** -> kết nối tới kho GitHub vừa tạo.
-
-3. **Gắn khóa API & kích hoạt máy chủ:**
-   - Vào **Site configuration** -> **Environment variables** -> **Add a variable**.
-   - Key: `GEMINI_API_KEY`
-   - Value: *(dán chuỗi khóa API từ bước 1)*
-   - Vào tab **Deploys** -> bấm **Trigger deploy** -> chọn **Clear cache and deploy site**.
+## Cập nhật nhanh lên GitHub -> Netlify
+- Nếu bạn đã úp bản trước: chỉ cần úp đè **2 tệp** là `index.html` (thư mục gốc) và `netlify/functions/agent.js`.
+- Nếu úp mới từ đầu: giải nén và úp toàn bộ các tệp lên kho `chauTan28/Mekong-Xanh-Ai`, giữ nguyên biến `GEMINI_API_KEY` trên Netlify.

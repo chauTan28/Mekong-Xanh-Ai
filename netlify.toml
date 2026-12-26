@@ -10,3 +10,8 @@
   from = "/api/agent"
   to = "/.netlify/functions/agent"
   status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self' https://green-impact-ai-abd85.web.app https://green-impact-ai-abd85.firebaseapp.com"
