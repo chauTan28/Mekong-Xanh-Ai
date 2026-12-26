@@ -1,6 +1,14 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { knowledgeBase } from "../../knowledge/prompts_mx.js";
 
+// Model chính theo khuyến nghị mới nhất của Google Gemini API, có dự phòng tự động nếu 1 model bị 404
+const TEXT_MODELS = [
+  process.env.GEMINI_MODEL,
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash"
+].filter(Boolean);
+
 const SYSTEM_INSTRUCTION = `
 Bạn là MEKONG XANH AI 3.0, trợ lý giáo dục và bảo vệ môi trường tỉnh Đồng Tháp (sông Tiền, Tràm Chim, Sa Đéc, Cao Lãnh, Hồng Ngự, Lấp Vò, Lai Vung, Tháp Mười, Tam Nông, Tân Hồng, Thanh Bình, Châu Thành...).
 
@@ -80,6 +88,37 @@ function keepMaxTwoSentences(text, fallback = "Đã hoàn thành yêu cầu củ
   const sentences = plain.match(/[^.!?…]+[.!?…]?/g) || [plain];
   const concise = sentences.slice(0, 2).join(" ").trim();
   return concise || fallback;
+}
+
+// Gọi Gemini với tự động chuyển model dự phòng nếu model hiện tại trả về 404/ngưng hỗ trợ
+async function runGeminiText(genAI, { parts, history = null, jsonMode = false }) {
+  let lastErr = null;
+  for (const modelName of TEXT_MODELS) {
+    try {
+      const config = {
+        model: modelName,
+        systemInstruction: SYSTEM_INSTRUCTION
+      };
+      if (jsonMode) {
+        config.generationConfig = { responseMimeType: "application/json" };
+      }
+      const model = genAI.getGenerativeModel(config);
+      const result = history
+        ? await model.startChat({ history }).sendMessage(parts)
+        : await model.generateContent(parts);
+      return { text: result.response.text(), model: modelName };
+    } catch (err) {
+      lastErr = err;
+      const msg = String(err?.message || "");
+      const isModelUnavailable =
+        msg.includes("404") ||
+        msg.includes("Not Found") ||
+        msg.includes("no longer available") ||
+        msg.includes("not found");
+      if (!isModelUnavailable) throw err;
+    }
+  }
+  throw lastErr || new Error("Không gọi được model Gemini nào.");
 }
 
 async function generateIllustrationViaGemini(apiKey, prompt) {
@@ -181,12 +220,6 @@ export const handler = async (event) => {
 
     // 1. POSTER / INFOGRAPHIC THẬT (Khung chat chỉ hiện 1 câu ngắn gọn + ảnh sản phẩm)
     if (mode === "poster" || mode === "infographic") {
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
-        systemInstruction: SYSTEM_INSTRUCTION,
-        generationConfig: { responseMimeType: "application/json" }
-      });
-
       const taskInstruction =
         mode === "infographic"
           ? `Tạo NGAY INFOGRAPHIC THẬT hoàn chỉnh cho yêu cầu của người dùng. Trả về ĐÚNG 1 JSON:
@@ -235,8 +268,8 @@ Mảng "items" gồm đúng 3 hành động tiếng Việt chuẩn dấu.`;
       const parts = [{ text: `${agentContext}\n${taskInstruction}\n[YÊU CẦU]: ${message || "Tạo poster bảo vệ môi trường Đồng Tháp"}` }];
       if (imageBase64) parts.push({ inlineData: { data: imageBase64, mimeType: imageMimeType || "image/jpeg" } });
 
-      const result = await model.generateContent(parts);
-      const parsed = JSON.parse(cleanJsonText(result.response.text()));
+      const { text } = await runGeminiText(genAI, { parts, jsonMode: true });
+      const parsed = JSON.parse(cleanJsonText(text));
       return {
         statusCode: 200,
         headers,
@@ -250,12 +283,6 @@ Mảng "items" gồm đúng 3 hành động tiếng Việt chuẩn dấu.`;
 
     // 2. TRÒ CHƠI TRẮC NGHIỆM (Khung chat chỉ hiện 1 câu ngắn + thẻ câu hỏi)
     if (mode === "quiz") {
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
-        systemInstruction: SYSTEM_INSTRUCTION,
-        generationConfig: { responseMimeType: "application/json" }
-      });
-
       const numMatch = String(message || "").match(/\b(3|4|5|6|7|8|9|10)\b/);
       const count = mx === "MX-24" ? 10 : (numMatch ? Number(numMatch[1]) : 5);
 
@@ -278,8 +305,8 @@ Tạo NGAY trò chơi trắc nghiệm ${count} câu về môi trường tỉnh �
 }
 [YÊU CẦU]: ${message || `Chơi ${count} câu hỏi môi trường Đồng Tháp`}`;
 
-      const result = await model.generateContent(quizPrompt);
-      const parsed = JSON.parse(cleanJsonText(result.response.text()));
+      const { text } = await runGeminiText(genAI, { parts: [{ text: quizPrompt }], jsonMode: true });
+      const parsed = JSON.parse(cleanJsonText(text));
       return {
         statusCode: 200,
         headers,
@@ -296,12 +323,6 @@ Tạo NGAY trò chơi trắc nghiệm ${count} câu về môi trường tỉnh �
       const fallbackTitle =
         (mx && knowledgeBase.prompts[mx]?.title) ||
         (String(message || "").slice(0, 70) || "Sản phẩm Mekong Xanh");
-
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
-        systemInstruction: SYSTEM_INSTRUCTION,
-        generationConfig: { responseMimeType: "application/json" }
-      });
 
       const docPrompt = `${agentContext}
 Hãy TRỰC TIẾP TẠO SẢN PHẨM HOÀN CHỈNH, DÙNG ĐƯỢC NGAY (không chỉ viết prompt mẫu) cho yêu cầu của người dùng.
@@ -320,8 +341,7 @@ Trả về ĐÚNG 1 JSON hợp lệ:
       const parts = [{ text: docPrompt }];
       if (imageBase64) parts.push({ inlineData: { data: imageBase64, mimeType: imageMimeType || "image/jpeg" } });
 
-      const result = await model.generateContent(parts);
-      const rawText = result.response.text();
+      const { text: rawText } = await runGeminiText(genAI, { parts, jsonMode: true });
 
       try {
         const parsed = JSON.parse(cleanJsonText(rawText));
@@ -352,12 +372,6 @@ Trả về ĐÚNG 1 JSON hợp lệ:
 
     // 4. HỌC VIẾT PROMPT MEKONG-6 (Khung chat chỉ hiện 1-2 câu trọng tâm + khung prompt sao chép gọn)
     if (mode === "prompt_lesson") {
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
-        systemInstruction: SYSTEM_INSTRUCTION,
-        generationConfig: { responseMimeType: "application/json" }
-      });
-
       const promptGuide = `${agentContext}
 Người dùng đang học viết hoặc cải tiến prompt chuẩn MEKONG-6 (M1-E-K-O-N-G). Trả về ĐÚNG 1 JSON:
 {
@@ -370,8 +384,7 @@ Người dùng đang học viết hoặc cải tiến prompt chuẩn MEKONG-6 (M
 }
 [YÊU CẦU]: ${message || "Học viết prompt MEKONG-6"}`;
 
-      const result = await model.generateContent(promptGuide);
-      const rawText = result.response.text();
+      const { text: rawText } = await runGeminiText(genAI, { parts: [{ text: promptGuide }], jsonMode: true });
       try {
         const parsed = JSON.parse(cleanJsonText(rawText));
         return {
@@ -396,17 +409,10 @@ Người dùng đang học viết hoặc cải tiến prompt chuẩn MEKONG-6 (M
     }
 
     // 5. HỘI THOẠI THÔNG THƯỜNG (Bắt buộc ĐÚNG 1 đến 2 câu ngắn gọn, súc tích, trọng tâm)
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      systemInstruction: SYSTEM_INSTRUCTION
-    });
-
     const formattedHistory = (history || []).slice(-8).map((item) => ({
       role: item.sender === "user" ? "user" : "model",
       parts: [{ text: item.text }]
     }));
-
-    const chat = model.startChat({ history: formattedHistory });
 
     const currentParts = [
       {
@@ -419,8 +425,8 @@ Người dùng đang học viết hoặc cải tiến prompt chuẩn MEKONG-6 (M
       currentParts.push({ inlineData: { data: imageBase64, mimeType: imageMimeType || "image/jpeg" } });
     }
 
-    const result = await chat.sendMessage(currentParts);
-    const conciseReply = keepMaxTwoSentences(result.response.text());
+    const { text } = await runGeminiText(genAI, { parts: currentParts, history: formattedHistory, jsonMode: false });
+    const conciseReply = keepMaxTwoSentences(text);
 
     return {
       statusCode: 200,
