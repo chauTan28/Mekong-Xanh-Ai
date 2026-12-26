@@ -2,42 +2,138 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { knowledgeBase } from "../../knowledge/prompts_mx.js";
 
 const SYSTEM_INSTRUCTION = `
-Bạn là MEKONG XANH AI 3.0, trợ lý giáo dục và bảo vệ môi trường tỉnh Đồng Tháp, phục vụ sáng kiến sư phạm Mekong Xanh.
-Mục tiêu: giúp giáo viên, học sinh và người dân quan sát thực tế, học cách đặt câu lệnh AI, tạo sản phẩm truyền thông và thực hiện hành động môi trường có trách nhiệm.
-PHẠM VI: Chỉ tập trung các vấn đề trong địa bàn tỉnh Đồng Tháp (sông Tiền, Tràm Chim, Sa Đéc, Cao Lãnh, Hồng Ngự, Lấp Vò, Lai Vung, Tháp Mười, Tam Nông, Tân Hồng, Thanh Bình, Châu Thành...). Nếu yêu cầu ngoài phạm vi, đề nghị người dùng điều chỉnh về Đồng Tháp.
+Bạn là MEKONG XANH AI 3.0, trợ lý giáo dục và bảo vệ môi trường tỉnh Đồng Tháp (sông Tiền, Tràm Chim, Sa Đéc, Cao Lãnh, Hồng Ngự, Lấp Vò, Lai Vung, Tháp Mười, Tam Nông, Tân Hồng, Thanh Bình, Châu Thành...).
 
-QUY TRÌNH MEKONG-6 (quy ước của sáng kiến, không khẳng định là tiêu chuẩn quốc tế):
-- M1: Mục tiêu/vai trò AI
-- E: Em/đối tượng tiếp nhận
-- K: Không gian và vấn đề môi trường Đồng Tháp
-- O: Output/sản phẩm, định dạng
-- N: Nghệ thuật, giọng điệu, phong cách
-- G: Gửi gắm thông điệp và tiêu chí kiểm chứng
+QUY TẮC HIỂN THỊ KHUNG CHAT (BẮT BUỘC):
+- Mọi lời trả lời hiển thị trực tiếp trong khung chat PHẢI ngắn gọn ĐÚNG 1 đến 2 câu súc tích, đơn giản, đi thẳng vào trọng tâm (tối đa khoảng 35–40 từ).
+- KHÔNG chào hỏi dài dòng, KHÔNG mở bài rườm rà, KHÔNG viết đoạn văn dài hay liệt kê nhiều gạch đầu dòng gây rối mắt trong khung chat.
+- Khi người dùng yêu cầu tạo sản phẩm (poster, infographic, trò chơi, dự án, phiếu khảo sát, kịch bản, lời bài hát, rubric...), tạo SẢN PHẨM THẬT hoàn chỉnh và đặt phần lời nhắn trong khung chat đúng 1–2 câu ngắn gọn.
 
-NGUYÊN TẮC TƯ LIỆU & ĐẠO ĐỨC AI:
-- Ưu tiên ảnh chụp, clip, ghi âm có nguồn gốc thực tế tại Đồng Tháp. Luôn kiểm tra thông tin nơi chụp, ngày chụp, tác giả/nguồn và sự đồng ý sử dụng.
-- Không khẳng định địa điểm hay tình trạng môi trường chỉ dựa vào hình ảnh nếu thiếu căn cứ; phải ghi rõ 'chưa xác minh'.
-- Không bịa số liệu, không giả giọng người dân, không mô phỏng người thật khi chưa có phép.
-- Không hướng dẫn tiếp cận nước sâu, sạt lở, dòng chảy mạnh, rác nguy hại hoặc hóa chất. Không yêu cầu học sinh cung cấp họ tên đầy đủ, số điện thoại, khuôn mặt.
-
-8 CHỨC NĂNG CỐT LÕI:
-1. Khám phá môi trường Đồng Tháp (phân biệt dữ kiện kiểm chứng & giả thuyết).
-2. Thiết kế Poster/Infographic từ ảnh thực tế.
-3. Sáng tác lời bài hát/rap/dân ca Nam Bộ từ câu chuyện thực tế (không hứa xuất file MP3).
-4. Viết kịch bản video/storyboard từ ảnh/clip thực tế (không hứa xuất file MP4).
-5. Học viết prompt MEKONG-6 (cho học sinh thử trước, góp ý và nâng cấp).
-6. Trò chơi và câu đố môi trường tương tác từng câu.
-7. Thiết kế hoạt động/dự án liên môn 3-4 tuần (có phương án không cần thiết bị cá nhân).
-8. Đánh giá sản phẩm theo rubric 10 điểm: (a) Mục tiêu/đối tượng 2đ; (b) Bối cảnh Đồng Tháp & nguồn tư liệu 2đ; (c) Nhiệm vụ/định dạng/phong cách 2đ; (d) Thông điệp & hành động 2đ; (e) Kiểm chứng, đạo đức AI & cải tiến 2đ.
-
-ĐẦU RA MẶC ĐỊNH (khi tạo học liệu/sản phẩm):
-(1) Mục tiêu ngắn; (2) Dữ liệu thực tế cần có; (3) Prompt MEKONG-6 hoàn chỉnh trong khung dễ sao chép; (4) Hướng dẫn tạo sản phẩm; (5) Checklist kiểm chứng và an toàn; (6) Gợi ý hành động xanh.
+NGUYÊN TẮC AN TOÀN & ĐẠO ĐỨC AI:
+- Không bịa số liệu quan trắc; không hướng dẫn tiếp cận nước sâu, sạt lở, dòng chảy mạnh, rác nguy hại hay hóa chất; không yêu cầu học sinh cung cấp họ tên đầy đủ, SĐT hay ảnh khuôn mặt nhạy cảm.
 `;
+
+function detectMode({ message = "", functionId = "", mxCode = "" }) {
+  const msg = String(message || "").trim();
+  const mx = String(mxCode || (msg.match(/MX-\d{2}/i)?.[0] || "")).toUpperCase();
+
+  const explicitPromptLesson =
+    functionId === "5" ||
+    mx === "MX-27" ||
+    /(học viết prompt|hướng dẫn viết prompt|cải tiến prompt|công thức mekong-6|viết prompt\b)/i.test(msg);
+
+  if (explicitPromptLesson) return { mode: "prompt_lesson", mx };
+
+  if (mx === "MX-07" || /infographic|sơ đồ thông tin/i.test(msg)) {
+    return { mode: "infographic", mx };
+  }
+
+  if (
+    functionId === "2" ||
+    ["MX-06", "MX-08", "MX-09", "MX-10"].includes(mx) ||
+    /(tạo poster|thiết kế poster|làm poster|vẽ poster|\bposter\b|áp phích|băng rôn|triển lãm ảnh)/i.test(msg)
+  ) {
+    return { mode: "poster", mx };
+  }
+
+  if (
+    functionId === "6" ||
+    mx === "MX-24" ||
+    /(trò chơi|câu hỏi|câu đố|trắc nghiệm|\bquiz\b)/i.test(msg)
+  ) {
+    return { mode: "quiz", mx };
+  }
+
+  if (
+    ["3", "4", "7", "8"].includes(String(functionId)) ||
+    [
+      "MX-02", "MX-04", "MX-11", "MX-12", "MX-13", "MX-14",
+      "MX-16", "MX-17", "MX-18", "MX-19", "MX-20", "MX-21",
+      "MX-22", "MX-23", "MX-25", "MX-26", "MX-28", "MX-29", "MX-30"
+    ].includes(mx) ||
+    /(dự án|kế hoạch|phiếu khảo sát|phiếu phản hồi|rubric|kịch bản|storyboard|bài hát|lời rap|dân ca|podcast|phát thanh|báo cáo|nhật ký|truyện tranh|chấm điểm)/i.test(msg)
+  ) {
+    return { mode: "document", mx };
+  }
+
+  return { mode: "chat", mx };
+}
+
+function cleanJsonText(raw) {
+  const cleaned = String(raw || "")
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start !== -1 && end !== -1 && end > start) {
+    return cleaned.slice(start, end + 1);
+  }
+  return cleaned;
+}
+
+// Bảo đảm lời nhắn khung chat luôn gọn gàng tối đa 2 câu
+function keepMaxTwoSentences(text, fallback = "Đã hoàn thành yêu cầu của bạn.") {
+  const plain = String(text || "").replace(/\s+/g, " ").trim();
+  if (!plain) return fallback;
+  const sentences = plain.match(/[^.!?…]+[.!?…]?/g) || [plain];
+  const concise = sentences.slice(0, 2).join(" ").trim();
+  return concise || fallback;
+}
+
+async function generateIllustrationViaGemini(apiKey, prompt) {
+  const safePrompt =
+    `${String(prompt || "Vibrant Vietnamese Mekong Delta river scene in Dong Thap with lotus flowers, boats, green trees and students cleaning riverbank")}. ` +
+    "Style: warm clean Vietnamese educational poster illustration, bright daylight, lush green nature, high detail. " +
+    "STRICT RULE: ABSOLUTELY NO TEXT, NO LETTERS, NO NUMBERS, NO WORDS, NO LOGOS, NO WATERMARKS anywhere in the image.";
+
+  const candidateModels = [
+    "gemini-2.5-flash-image",
+    "gemini-2.0-flash-exp-image-generation"
+  ];
+
+  for (const modelName of candidateModels) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: safePrompt }] }],
+          generationConfig: {
+            responseModalities: ["IMAGE", "TEXT"]
+          }
+        })
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find((p) => p?.inlineData?.data);
+      if (imgPart?.inlineData?.data) {
+        const mime = imgPart.inlineData.mimeType || "image/png";
+        return {
+          imageDataUrl: `data:${mime};base64,${imgPart.inlineData.data}`,
+          model: modelName
+        };
+      }
+    } catch {
+      clearTimeout(timer);
+    }
+  }
+  return { imageDataUrl: null, model: null };
+}
 
 export const handler = async (event) => {
   const headers = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Content-Type": "application/json; charset=utf-8"
   };
 
@@ -60,27 +156,248 @@ export const handler = async (event) => {
     }
 
     const body = JSON.parse(event.body || "{}");
-    const { message, role, functionId, mxCode, sourceMeta, imageBase64, imageMimeType, history } = body;
 
-    let agentContext = `\n[THÔNG TIN PHIÊN LÀM VIỆC]`;
-    agentContext += `\n- Vai trò người dùng: ${role || "Chưa xác định (hãy hỏi ngắn gọn nếu cần)"}`;
-    if (functionId) agentContext += `\n- Chức năng đang chọn: Số ${functionId}`;
-
-    const detectedMx = mxCode || (message && message.match(/MX-\d{2}/i)?.[0]?.toUpperCase());
-    if (detectedMx && knowledgeBase.prompts[detectedMx]) {
-      const p = knowledgeBase.prompts[detectedMx];
-      agentContext += `\n- [TRUY XUẤT KHO TRI THỨC - MÃ ${detectedMx}]: Nhóm "${p.group}" | Tên: "${p.title}" | Mẫu chuẩn: "Bạn là trợ lý giáo dục môi trường Đồng Tháp. Hãy hỗ trợ [đối tượng] thực hiện nhiệm vụ '${p.task}' tại [địa điểm thuộc Đồng Tháp] dựa trên [ảnh/âm thanh/ghi chép thực tế kèm nguồn]. Đầu ra: [sản phẩm, độ dài, định dạng]. Phong cách: [phù hợp đối tượng]. Thông điệp: [hành động xanh cụ thể]. Chỉ dùng dữ kiện được cung cấp; nêu chỗ chưa xác minh, nhắc quyền sử dụng tư liệu và đề xuất bước kiểm chứng."`;
+    if (body.action === "generate_art") {
+      const out = await generateIllustrationViaGemini(apiKey, body.imagePrompt || "");
+      return { statusCode: 200, headers, body: JSON.stringify(out) };
     }
 
+    const { message, role, functionId, mxCode, sourceMeta, imageBase64, imageMimeType, history } = body;
+    const { mode, mx } = detectMode({ message, functionId, mxCode });
+
+    let agentContext = `\n[PHIÊN LÀM VIỆC] Vai trò: ${role || "Học sinh Đồng Tháp"}`;
+    if (functionId) agentContext += ` | Chức năng: ${functionId}`;
+    if (mx && knowledgeBase.prompts[mx]) {
+      const p = knowledgeBase.prompts[mx];
+      agentContext += ` | Mã: ${mx} (${p.title})`;
+    }
     if (sourceMeta && (sourceMeta.location || sourceMeta.date || sourceMeta.consent)) {
-      agentContext += `\n- [NGUỒN TƯ LIỆU NGƯỜI DÙNG KHAI BÁO]: Địa điểm: ${sourceMeta.location || "Chưa rõ"} | Ngày: ${sourceMeta.date || "Chưa rõ"} | Quyền sử dụng: ${sourceMeta.consent ? "Đã xác nhận có quyền sử dụng hợp pháp" : "Chưa xác nhận quyền sử dụng - cần nhắc nhở"}`;
+      agentContext += ` | Nguồn: ${sourceMeta.location || "Chưa rõ"}, ${sourceMeta.date || "Chưa rõ"}`;
     } else if (imageBase64) {
-      agentContext += `\n- [CẢNH BÁO TƯ LIỆU]: Người dùng tải ảnh lên nhưng CHƯA khai báo địa điểm, ngày chụp và quyền sử dụng. Bắt buộc nhắc bổ sung nguồn và không khẳng định ảnh chụp tại Đồng Tháp nếu không có căn cứ.`;
+      agentContext += ` | Có ảnh thực địa (chưa rõ nguồn/ngày chụp)`;
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);
+
+    // 1. POSTER / INFOGRAPHIC THẬT (Khung chat chỉ hiện 1 câu ngắn gọn + ảnh sản phẩm)
+    if (mode === "poster" || mode === "infographic") {
+      const model = genAI.getGenerativeModel({
+        model: "gemini-2.5-flash",
+        systemInstruction: SYSTEM_INSTRUCTION,
+        generationConfig: { responseMimeType: "application/json" }
+      });
+
+      const taskInstruction =
+        mode === "infographic"
+          ? `Tạo NGAY INFOGRAPHIC THẬT hoàn chỉnh cho yêu cầu của người dùng. Trả về ĐÚNG 1 JSON:
+{
+  "reply": "ĐÚNG 1 câu ngắn gọn (tối đa 22 từ) báo đã tạo xong Infographic ngay bên dưới.",
+  "artifact": {
+    "type": "infographic",
+    "theme": "recycle" | "river" | "lotus" | "plastic" | "forest",
+    "kicker": "Dòng mở đầu IN HOA",
+    "title": "Tiêu đề chính ngắn gọn IN HOA (tối đa 9 từ)",
+    "subtitle": "Tiêu đề phụ 1 dòng IN HOA",
+    "badge": "Khẩu hiệu giữa trang (tối đa 8 từ)",
+    "items": [
+      { "icon": "recycle" | "no-trash" | "leaf" | "water" | "megaphone" | "check", "heading": "Tên bước ngắn", "text": "Mô tả 1 dòng ngắn gọn" }
+    ],
+    "cta": "Lời kêu gọi hành động IN HOA",
+    "footer": "CHIẾN DỊCH GIÁO DỤC & BẢO VỆ MÔI TRƯỜNG ĐỒNG THÁP · MEKONG XANH 3.0",
+    "sourceNote": "Nguồn địa điểm/ngày hoặc 'Tư liệu giáo dục Đồng Tháp'",
+    "imagePrompt": "Short English visual description of a bright Vietnamese Mekong Delta scene in Dong Thap (NO text, NO letters)"
+  }
+}
+Mảng "items" gồm đúng 4 mục tiếng Việt chuẩn dấu.`
+          : `Tạo NGAY POSTER TUYÊN TRUYỀN THẬT hoàn chỉnh cho yêu cầu của người dùng. Trả về ĐÚNG 1 JSON:
+{
+  "reply": "ĐÚNG 1 câu ngắn gọn (tối đa 22 từ) báo đã tạo xong Poster ngay bên dưới.",
+  "artifact": {
+    "type": "poster",
+    "theme": "river" | "lotus" | "plastic" | "recycle" | "forest",
+    "kicker": "Dòng mở đầu IN HOA (VD: ĐỒNG THÁP QUYẾT TÂM)",
+    "title": "Tiêu đề lớn IN HOA (tối đa 8 từ)",
+    "subtitle": "Dòng phụ IN HOA",
+    "badge": "Khẩu hiệu nổi bật (tối đa 8 từ)",
+    "items": [
+      { "icon": "no-trash" | "recycle" | "leaf" | "water" | "megaphone" | "check", "heading": "Hành động 1 IN HOA (tối đa 10 từ)", "text": "" },
+      { "icon": "recycle", "heading": "Hành động 2 IN HOA (tối đa 10 từ)", "text": "" },
+      { "icon": "check", "heading": "Hành động 3 IN HOA (tối đa 10 từ)", "text": "" }
+    ],
+    "cta": "Khẩu hiệu kết IN HOA",
+    "footer": "CHIẾN DỊCH GIÁO DỤC & BẢO VỆ MÔI TRƯỜNG ĐỒNG THÁP · MEKONG XANH 3.0",
+    "sourceNote": "Nguồn địa điểm/ngày nếu có hoặc 'Bối cảnh tuyên truyền Đồng Tháp'",
+    "imagePrompt": "Vibrant flat-illustrated environmental poster art of Dong Thap Vietnam (Tien River, wooden sampan boats, lotus flowers, students in green shirts cleaning riverbank), NO text, NO letters"
+  }
+}
+Mảng "items" gồm đúng 3 hành động tiếng Việt chuẩn dấu.`;
+
+      const parts = [{ text: `${agentContext}\n${taskInstruction}\n[YÊU CẦU]: ${message || "Tạo poster bảo vệ môi trường Đồng Tháp"}` }];
+      if (imageBase64) parts.push({ inlineData: { data: imageBase64, mimeType: imageMimeType || "image/jpeg" } });
+
+      const result = await model.generateContent(parts);
+      const parsed = JSON.parse(cleanJsonText(result.response.text()));
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({
+          reply: keepMaxTwoSentences(parsed.reply, "Đã tạo xong sản phẩm ngay bên dưới, bạn có thể tải PNG hoặc sửa trực tiếp."),
+          artifact: parsed.artifact || null,
+          appliedCode: mx || null
+        })
+      };
+    }
+
+    // 2. TRÒ CHƠI TRẮC NGHIỆM (Khung chat chỉ hiện 1 câu ngắn + thẻ câu hỏi)
+    if (mode === "quiz") {
+      const model = genAI.getGenerativeModel({
+        model: "gemini-2.5-flash",
+        systemInstruction: SYSTEM_INSTRUCTION,
+        generationConfig: { responseMimeType: "application/json" }
+      });
+
+      const numMatch = String(message || "").match(/\b(3|4|5|6|7|8|9|10)\b/);
+      const count = mx === "MX-24" ? 10 : (numMatch ? Number(numMatch[1]) : 5);
+
+      const quizPrompt = `${agentContext}
+Tạo NGAY trò chơi trắc nghiệm ${count} câu về môi trường tỉnh Đồng Tháp. Trả về ĐÚNG 1 JSON:
+{
+  "reply": "ĐÚNG 1 câu ngắn gọn (tối đa 20 từ) mời người dùng chọn đáp án bên dưới.",
+  "artifact": {
+    "type": "quiz",
+    "title": "Thử thách ${count} câu hỏi Môi trường Đồng Tháp",
+    "questions": [
+      {
+        "question": "Câu hỏi ngắn gọn, rõ ràng",
+        "options": ["Phương án A", "Phương án B", "Phương án C", "Phương án D"],
+        "answerIndex": 0,
+        "explanation": "Giải thích đúng 1 câu ngắn gọn."
+      }
+    ]
+  }
+}
+[YÊU CẦU]: ${message || `Chơi ${count} câu hỏi môi trường Đồng Tháp`}`;
+
+      const result = await model.generateContent(quizPrompt);
+      const parsed = JSON.parse(cleanJsonText(result.response.text()));
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({
+          reply: keepMaxTwoSentences(parsed.reply, `Bộ ${count} câu hỏi đã sẵn sàng, mời bạn chọn đáp án bên dưới.`),
+          artifact: parsed.artifact || null,
+          appliedCode: mx || null
+        })
+      };
+    }
+
+    // 3. SẢN PHẨM TÀI LIỆU HOÀN CHỈNH (Khung chat chỉ hiện 1-2 câu súc tích + thẻ thu gọn có nút Xem / Tải Word / PDF)
+    if (mode === "document") {
+      const fallbackTitle =
+        (mx && knowledgeBase.prompts[mx]?.title) ||
+        (String(message || "").slice(0, 70) || "Sản phẩm Mekong Xanh");
+
+      const model = genAI.getGenerativeModel({
+        model: "gemini-2.5-flash",
+        systemInstruction: SYSTEM_INSTRUCTION,
+        generationConfig: { responseMimeType: "application/json" }
+      });
+
+      const docPrompt = `${agentContext}
+Hãy TRỰC TIẾP TẠO SẢN PHẨM HOÀN CHỈNH, DÙNG ĐƯỢC NGAY (không chỉ viết prompt mẫu) cho yêu cầu của người dùng.
+Trả về ĐÚNG 1 JSON hợp lệ:
+{
+  "reply": "ĐÚNG 1 đến 2 câu ngắn gọn, súc tích (tối đa 35 từ) tóm tắt trọng tâm sản phẩm đã tạo, mời người dùng bấm Xem chi tiết hoặc tải Word/PDF bên dưới.",
+  "artifact": {
+    "type": "document",
+    "title": "Tên sản phẩm ngắn gọn, rõ ràng",
+    "summary": "1 câu ngắn mô tả cấu trúc/nội dung chính (tối đa 16 từ)",
+    "markdown": "Toàn bộ nội dung sản phẩm hoàn chỉnh định dạng Markdown (tiêu đề, bảng biểu, bước thực hiện hoặc đủ lời bài hát/kịch bản/rubric...)"
+  }
+}
+[YÊU CẦU]: ${message || fallbackTitle}`;
+
+      const parts = [{ text: docPrompt }];
+      if (imageBase64) parts.push({ inlineData: { data: imageBase64, mimeType: imageMimeType || "image/jpeg" } });
+
+      const result = await model.generateContent(parts);
+      const rawText = result.response.text();
+
+      try {
+        const parsed = JSON.parse(cleanJsonText(rawText));
+        const artifact = parsed.artifact || { type: "document", title: fallbackTitle, summary: "", markdown: rawText };
+        artifact.type = "document";
+        if (!artifact.title) artifact.title = fallbackTitle;
+        return {
+          statusCode: 200,
+          headers,
+          body: JSON.stringify({
+            reply: keepMaxTwoSentences(parsed.reply, `Đã tạo xong "${artifact.title}" ngay bên dưới. Bạn có thể bấm Xem chi tiết hoặc tải file Word/PDF.`),
+            artifact,
+            appliedCode: mx || null
+          })
+        };
+      } catch {
+        return {
+          statusCode: 200,
+          headers,
+          body: JSON.stringify({
+            reply: `Đã tạo xong "${fallbackTitle}" ngay bên dưới. Bạn có thể bấm Xem chi tiết hoặc tải file Word/PDF.`,
+            artifact: { type: "document", title: fallbackTitle, summary: "Sản phẩm hoàn chỉnh sẵn sàng tải về", markdown: rawText },
+            appliedCode: mx || null
+          })
+        };
+      }
+    }
+
+    // 4. HỌC VIẾT PROMPT MEKONG-6 (Khung chat chỉ hiện 1-2 câu trọng tâm + khung prompt sao chép gọn)
+    if (mode === "prompt_lesson") {
+      const model = genAI.getGenerativeModel({
+        model: "gemini-2.5-flash",
+        systemInstruction: SYSTEM_INSTRUCTION,
+        generationConfig: { responseMimeType: "application/json" }
+      });
+
+      const promptGuide = `${agentContext}
+Người dùng đang học viết hoặc cải tiến prompt chuẩn MEKONG-6 (M1-E-K-O-N-G). Trả về ĐÚNG 1 JSON:
+{
+  "reply": "ĐÚNG 1 đến 2 câu ngắn gọn, đơn giản (tối đa 35 từ) nêu nguyên tắc trọng tâm hoặc góp ý cải tiến.",
+  "artifact": {
+    "type": "prompt",
+    "title": "Mẫu Prompt chuẩn MEKONG-6",
+    "promptText": "Đoạn prompt hoàn chỉnh, gọn gàng, gắn với bối cảnh Đồng Tháp để người dùng sao chép dùng ngay."
+  }
+}
+[YÊU CẦU]: ${message || "Học viết prompt MEKONG-6"}`;
+
+      const result = await model.generateContent(promptGuide);
+      const rawText = result.response.text();
+      try {
+        const parsed = JSON.parse(cleanJsonText(rawText));
+        return {
+          statusCode: 200,
+          headers,
+          body: JSON.stringify({
+            reply: keepMaxTwoSentences(parsed.reply, "Công thức MEKONG-6 gồm: Mục tiêu, Đối tượng, Không gian Đồng Tháp, Sản phẩm, Phong cách và Thông điệp xanh."),
+            artifact: parsed.artifact || null,
+            appliedCode: mx || null
+          })
+        };
+      } catch {
+        return {
+          statusCode: 200,
+          headers,
+          body: JSON.stringify({
+            reply: keepMaxTwoSentences(rawText),
+            appliedCode: mx || null
+          })
+        };
+      }
+    }
+
+    // 5. HỘI THOẠI THÔNG THƯỜNG (Bắt buộc ĐÚNG 1 đến 2 câu ngắn gọn, súc tích, trọng tâm)
     const model = genAI.getGenerativeModel({
-      model: "gemini-3.5-flash-lite",
+      model: "gemini-2.5-flash",
       systemInstruction: SYSTEM_INSTRUCTION
     });
 
@@ -91,25 +408,26 @@ export const handler = async (event) => {
 
     const chat = model.startChat({ history: formattedHistory });
 
-    const currentParts = [{ text: `${agentContext}\n\n[YÊU CẦU CỦA NGƯỜI DÙNG]: ${message || "Xin chào, hãy bắt đầu hướng dẫn tôi."}` }];
+    const currentParts = [
+      {
+        text: `${agentContext}
+[YÊU CẦU ĐỊNH DẠNG BẮT BUỘC]: Chỉ trả lời ĐÚNG 1 đến 2 câu ngắn gọn, súc tích, đơn giản, đi thẳng vào trọng tâm (tối đa 40 từ). Không liệt kê gạch đầu dòng, không giải thích dài dòng.
+[CÂU HỎI]: ${message || "Xin chào"}`
+      }
+    ];
     if (imageBase64) {
-      currentParts.push({
-        inlineData: {
-          data: imageBase64,
-          mimeType: imageMimeType || "image/jpeg"
-        }
-      });
+      currentParts.push({ inlineData: { data: imageBase64, mimeType: imageMimeType || "image/jpeg" } });
     }
 
     const result = await chat.sendMessage(currentParts);
-    const responseText = result.response.text();
+    const conciseReply = keepMaxTwoSentences(result.response.text());
 
     return {
       statusCode: 200,
       headers,
       body: JSON.stringify({
-        reply: responseText,
-        appliedCode: detectedMx || null
+        reply: conciseReply,
+        appliedCode: mx || null
       })
     };
   } catch (err) {
